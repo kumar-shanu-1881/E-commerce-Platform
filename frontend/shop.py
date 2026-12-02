@@ -154,11 +154,14 @@ def razorpay_popup(rzp_data, user, address):
     token = st.session_state.get("token", "")
 
     html = f"""
-    <div style="font-family: Arial, sans-serif; padding: 14px; border: 1px solid #ddd; border-radius: 8px;">
-        <h4 style="margin-top:0;">Razorpay Test Checkout</h4>
-        <p>Order ID: <code>{rzp_data['razorpay_order_id']}</code></p>
-        <p>Total: <b>Rs. {rzp_data['amount']:,.2f}</b></p>
-        <button id="pay-btn" style="background:#2563EB; color:white; border:none; padding:10px 18px; border-radius:6px; cursor:pointer;">
+    <div style="font-family: Arial, sans-serif; padding: 14px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; color: #111827;">
+        <h4 style="margin-top:0; color:#111827;">Razorpay Test Checkout</h4>
+        <p style="margin: 6px 0;">Order ID: <code>{rzp_data['razorpay_order_id']}</code></p>
+        <p style="margin: 6px 0;">Total: <b>Rs. {rzp_data['amount']:,.2f}</b></p>
+        <p style="margin: 6px 0; font-size: 12px; color: #4b5563;">
+            Test Mode: use Razorpay test UPI (<code>success@razorpay</code>) or test card details.
+        </p>
+        <button id="pay-btn" style="background:#2563EB; color:white; border:none; padding:10px 18px; border-radius:6px; cursor:pointer; font-weight:600;">
             Pay Now (Test Mode)
         </button>
         <div id="msg" style="margin-top:10px; font-size:14px;"></div>
@@ -180,7 +183,7 @@ def razorpay_popup(rzp_data, user, address):
                 }},
                 "handler": async function(response) {{
                     var msg = document.getElementById("msg");
-                    msg.innerHTML = "Verifying payment...";
+                    msg.innerHTML = "Verifying payment signature with backend...";
                     try {{
                         var r = await fetch({json.dumps(backend_url + '/api/orders/verify-payment')}, {{
                             method: "POST",
@@ -197,7 +200,7 @@ def razorpay_popup(rzp_data, user, address):
                         }});
                         var data = await r.json();
                         if (r.ok) {{
-                            msg.innerHTML = "<b style='color:green;'>Payment verified! Order #" + data.order.id + " created. Click Refresh below.</b>";
+                            msg.innerHTML = "<b style='color:green;'>Payment verified! Order #" + data.order.id + " placed and cart cleared. Click 'Refresh Cart & Orders' below.</b>";
                         }} else {{
                             msg.innerHTML = "<span style='color:red;'>Error: " + (data.error || "Verification failed") + "</span>";
                         }}
@@ -217,7 +220,7 @@ def razorpay_popup(rzp_data, user, address):
         }};
     </script>
     """
-    components.html(html, height=230)
+    components.html(html, height=640, scrolling=True)
 
 
 def show_cart():
@@ -241,7 +244,7 @@ def show_cart():
         if not prod:
             continue
         with st.container(border=True):
-            c1, c2, c3, c4, c5 = st.columns([1, 2.5, 1.5, 1.2, 1])
+            c1, c2, c3, c4, c5 = st.columns([1, 2.2, 1.4, 1.2, 1.3])
             with c1:
                 st.image(prod["image_url"], use_container_width=True)
             with c2:
